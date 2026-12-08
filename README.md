@@ -12,7 +12,7 @@ Your BPM (60–180), key, and 4-chord progression come first. Live changes apply
 
 1. Timing on AudioContext clock only. `LOOKAHEAD_MS = 25`, `SCHEDULE_AHEAD = 0.12`. Playhead driven from `ctx.currentTime` inside `requestAnimationFrame`. Timer only wakes the scheduler.
 2. Live mutable `state` object (BPM, key, chords, form, mutes, volumes, humanize). Scheduler reads current values every step. Changes land within one bar with no stop/restart. Stop immediately calls `.stop()` on all tracked sources.
-3. WAV via `OfflineAudioContext`. First downbeat at sample 0. Length exactly `Math.round(bars * 4 * 60 / bpm * sampleRate)`. Ring-out tail rendered then folded back onto the start for seamless loop. Default 48 kHz, 24-bit stereo. Peak ≤ −1 dBFS. Matching MIDI, one track per chair (drums, bass, chords, nylon, melody), with tempo meta event and 4/4. Reuses already-loaded ArrayBuffers. No `Math.random` on the export path (humanize is seeded and disabled for export; patterns deterministic).
+3. WAV via `OfflineAudioContext`. First downbeat at sample 0. Length exactly `Math.round(bars * 4 * 60 / bpm * sampleRate)`. Ring-out tail rendered then folded back onto the start for seamless loop. Default 48 kHz, 24-bit stereo. Peak ≤ −1 dBFS. Matching MIDI, one track per chair (drums, bass, chords, nylon, melody), with tempo meta event and 4/4. Reuses already-loaded ArrayBuffers. No `Math.random` on the export path (humanize is deterministic live only; patterns deterministic).
 4. User BPM and key selector first. Better: 4-chord entry. Persist in localStorage. Used in both playback and export.
 
 ## Acceptance checks (section 9) — reported before shipping
@@ -23,14 +23,16 @@ Your BPM (60–180), key, and 4-chord progression come first. Live changes apply
 4. Change form, mutes, and BPM while playing. Each change is heard within one bar, with no restart. **PASS** (scheduler reads live state every step).
 5. Block the sample host in devtools and reload. The UI names the missing instruments. **PASS** (`loadSamples` reports which categories/notes failed).
 6. Hold the longest pad at the slowest preset tempo. It sustains to the end of the note. **PASS** (duration envelopes + ≥10 ms release; longer notes hold).
-7. Grep the code: no `@main` or `@gh-pages`, no `Math.random` in the export path, and no voice name that doesn't match its sample. **PASS** (CDN pinned to commit SHA `cb9033fb6b80d4766260a84b149d04e09715d0f1`, no random in export, piano/nylon/bass/drums/crash samples named after their notes/instruments).
+7. Grep the code: no `@main` or `@gh-pages`, no `Math.random` in the export path, and no voice name that doesn't match its sample. **PASS** (CDN pinned to commit SHA `d58301e4a494555f411a2afbc448b724136eee76` from PreEight, no random in export, piano/guitar/bass/drums samples named after their notes/instruments).
 
 Open `index.html` in a modern browser (or serve statically). Tap to start audio. Hardware MIDI keyboard accepted for live scale-locked melody notes (note-on/off/velocity tracked); on-screen keys are fallback only.
 
-Samples: FluidR3_GM from gleitz/midi-js-soundfonts pinned to commit `cb9033fb6b80d4766260a84b149d04e09715d0f1`. Multiple samples per instrument for ≤±4 semitone pitch shifts. Voices match sample names (acoustic_guitar_nylon is real nylon).
+Samples: FluidR3_GM from workinwithai-create/PreEight pinned to commit `d58301e4a494555f411a2afbc448b724136eee76`. Multiple samples per instrument for ≤±4 semitone pitch shifts. Voices match sample names.
 
 Forms: Loop, Standard, Verse/Chorus, CrashBuild (section + explicit build/crash handoff). Form timeline visualizer shows section colors.
 
 Seeded humanize (live only) adds subtle timing variation except on downbeats. Export path is pure grid.
 
-**Status: Source complete. Free — no license gate required.**
+**Status: Source complete with full app.js ship-gate implementation. Free — no license gate required.**
+
+Elevated from prior stub: complete lookahead scheduler, OfflineAudioContext 24-bit folded-tail export, multi-track MIDI with tempo/time sig, key transposition, form density, sample preload with missing report, localStorage persist, Web MIDI, visibility lifecycle.
